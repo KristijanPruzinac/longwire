@@ -1,8 +1,12 @@
 <p align="center"><img src="images/icon.png" width="96" alt=""></p>
 <h1 align="center">Longwire</h1>
-<p align="center">Opens the Claude website in a window on a Meta Quest, also while a game is running.</p>
+<p align="center">Lets you use Claude on a Meta Quest while you are in a game.</p>
 
-I wanted to use Claude while wearing my Quest 3S, without taking the headset off to get to my laptop. Longwire shows the normal Claude website in a window. You control it with the grip buttons, because those also work in the middle of a game.
+You can ask Claude something by voice, send it a picture of what you see, and read the answer in a window, without leaving the game or taking the headset off. It also works outside of games.
+
+You do all of this with the grip buttons on the controllers. The window shows the normal Claude website, so you log in with your own account and your chats are there.
+
+I made it because I wanted to use Claude while wearing my Quest 3S, without going back to my laptop each time.
 
 It is a hobby project and not made or approved by Anthropic or Meta.
 
