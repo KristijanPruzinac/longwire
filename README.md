@@ -130,10 +130,13 @@ Claude is a trademark of Anthropic. Meta Quest is a trademark of Meta.
 
 Notes for Claude Code, or another coding agent, that builds an app for a Quest while the user is wearing it. The user probably reads your answers in the Longwire window, inside a game.
 
+All of this comes from building Longwire on one Quest 3S with Horizon OS 2.10. Other headsets and versions can behave differently, so check before you rely on it.
+
 **Connect**
 
 - `adb connect <headset address>:5555`, then `adb devices`. If it says `unauthorized`, ask the user to allow this computer in the headset.
 - If there is no connection, the headset is usually asleep, switched off or on another Wi-Fi. Ask the user to put it on, then connect again.
+- After a restart Longwire opens port 5555 again by itself, but only on the Wi-Fi it was last used on. The headset may first ask about the boundary, and only the user can answer that.
 - If more than one device is listed, use `adb -s <headset address>:5555` for every command.
 
 **Install, start, read the logs**
@@ -142,17 +145,64 @@ Notes for Claude Code, or another coding agent, that builds an app for a Quest w
 - Start it: `adb shell am start -n <package>/<activity>`.
 - Read the logs: `adb logcat -d`, filtered by the app's tag. Look there first when something doesn't work, before you ask the user to describe it.
 
+**Check before you install, start or stop anything**
+
+What is open in the headset:
+
+```bash
+adb shell am stack list | grep visible=true
+```
+
+The headset's own windows start with `com.oculus.` or `com.meta.shell.env`, and the chat is `lab.kp.longwire`. [`room.txt`](app/assets/room.txt) has the full list. Treat anything else as a running game. If one is running, wait or ask. Check again right before the install, because a game can start in the meantime.
+
+Whether the user is talking to you:
+
+```bash
+adb shell "logcat -d -v raw -s LongwireGrips:I Longwire:I" | grep -E '^(talk|done|prepare|toggle|picture|watching|sent|not sent)' | tail -1
+```
+
+`talk` or `prepare` means they are talking. `done` means they let go and the message is on its way, which takes up to 15 seconds. Wait until the last line is something else. An install in between can lose the message.
+
+**See what the headset shows**
+
+This takes a picture without putting it into the user's chat. The first command tells Longwire to skip the next picture, and it only counts for 15 seconds.
+
+```bash
+adb shell touch /data/local/tmp/longwire-look
+adb shell am startservice -n com.oculus.metacam/.capture.CaptureService -a TAKE_SCREENSHOT
+adb shell "ls -t /sdcard/Oculus/Screenshots | head -1"
+adb pull /sdcard/Oculus/Screenshots/<file> .
+```
+
+- Wait until a new file name appears and its size stops growing, then pull it. If no new file appears, the headset is probably asleep.
+- Tell the user that you take pictures this way, and ask before the first one. In passthrough the picture shows their real room.
+- The picture stays on the headset. Don't upload or publish it without asking.
+- The headset's own messages, such as "Listening", come out as a black box. That is not a bug in the app.
+
+**Things that cost us time**
+
+- While an overlay window (`SYSTEM_ALERT_WINDOW`) was attached, the headset hid all other windows and its menus. Show one only for a few seconds, or use a normal notification. It needed the highest priority to pop up during a game.
+- An overlay got 500 x 200 pixels at most, wherever we asked for more.
+- When the last normal window closes, the headset opens its own menu.
+- A normal window has to be opened after the game has started. Starting a game hides it.
+- Controller buttons don't reach a normal Android app while a game is in front. An accessibility service didn't get them either. Longwire reads them from `/dev/input` with adb's rights, see [`Grips.java`](app/src/lab/kp/longwire/Grips.java).
+- `pm enable` on an app that is already enabled closes it.
+- Once the user's view got stuck to their head in a game, after many quick window changes. We went back to the previous version and restarted the game, and it was normal again. We don't know which of the two helped. If that happens, stop, go back to the last version that worked, and add the changes again one at a time.
+- Change one thing at a time and keep the last working APK, so you can always go back.
+- Keep the signing key. Without it you can't update the installed app. Never commit it.
+
 **The user is wearing the headset**
 
 - Ask before you install, start, stop or restart anything. It can throw the user out of a game or cut off what they are saying.
 - Say when a new version is ready and what to try. Ask for one thing at a time.
 - Keep answers short. Long texts, tables and code are hard to read in the headset.
-- You can't see what the user sees. Ask for a picture: they squeeze the grip button three times and it arrives in the chat.
+- The user can send you a picture too: they squeeze the grip button three times and it arrives in the chat.
+- Don't take over the chat window or press approvals for the user.
 - Say what you tested on the headset and what you didn't.
 
 **Leave Longwire running**
 
 - The chat window and the grip buttons depend on the headset's debugging connection on port 5555. Don't run `adb usb`, `adb tcpip` or `adb reboot`, and don't turn off developer mode, unless the user agrees. They can lose the chat.
 - Don't stop or uninstall `lab.kp.longwire`, or the process `lab.kp.longwire.Grips`.
-- Every new picture in the headset's screenshot folder is put into the user's chat. Don't take screenshots that way for your own checks.
+- Every new picture in the headset's screenshot folder is put into the user's chat. For your own checks, use the commands above.
 - Don't connect to other devices on the network, and don't change headset settings that the task doesn't need.
