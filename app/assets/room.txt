@@ -1,0 +1,10 @@
+com.oculus.vrshell/
+com.oculus.systemux/
+com.oculus.panelapp.
+com.oculus.store/
+com.oculus.browser/
+lab.kp.longwire/
+com.oculus.igvr/com.oculus.panelapp
+com.oculus.guardian/
+com.meta.shell.env
+com.android.settings/

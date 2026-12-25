@@ -1,0 +1,26 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="lab.kp.longwire" android:versionCode="6" android:versionName="0.6">
+  <uses-sdk android:minSdkVersion="32" android:targetSdkVersion="33"/>
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <!-- without this the page believes it is offline and holds everything back -->
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>   <!-- "Listening" and "Sent" in the message bar -->
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>   <!-- the page needs both for its microphone button -->
+  <!-- to bring the grip buttons back after a restart, see Link.java -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
+  <application android:label="Longwire" android:icon="@drawable/icon" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+    <activity android:name=".Main" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:exported="true" android:launchMode="singleTask" android:resizeableActivity="true" android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|density|keyboard|keyboardHidden|uiMode">
+      <layout android:defaultWidth="640dp" android:defaultHeight="800dp" android:minWidth="360dp" android:minHeight="400dp"/>
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <!-- DUMP is held by the adb connection, not by other apps: only our own helper can steer it. -->
+    <service android:name=".Floating" android:exported="true" android:permission="android.permission.DUMP" android:foregroundServiceType="microphone"/>
+    <receiver android:name=".Link$Boot" android:exported="false">
+      <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
+    </receiver>
+    <service android:name=".Link" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+  </application>
+</manifest>

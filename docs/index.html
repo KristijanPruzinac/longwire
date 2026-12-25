@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longwire setup</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root { --back: #faf9f5; --ink: #1f1e1b; --soft: #6b6860; --line: #dedbd1; --rose: #b8404f; --good: #3c7a4a; --bad: #a83232; }
+  @media (prefers-color-scheme: dark) { :root { --back: #1f1e1b; --ink: #f2f0e8; --soft: #aaa69a; --line: #3d3b35; --rose: #e98794; --good: #7fc08e; --bad: #ec8f8f; } }
+  body { background: var(--back); color: var(--ink); font: 17px/1.5 system-ui, sans-serif; margin: 0; }
+  main { max-width: 36rem; margin: 0 auto; padding: 3rem 1.25rem; }
+  a { color: var(--rose); } main > img { display: block; margin: 0 0 1rem -.3rem; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 .5rem; text-wrap: balance; }
+  h2 { font-size: 1.1rem; margin: 2.2rem 0 .4rem; }
+  p { margin: .4rem 0 1rem; } .soft { color: var(--soft); }
+  ol, ul { padding-left: 1.3rem; } li { margin: .35rem 0; }
+  button { font: inherit; font-weight: 600; background: var(--rose); color: var(--back); border: 0; border-radius: 8px; padding: .75rem 1.4rem; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; } button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  #steps { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+  #steps li { display: flex; justify-content: space-between; gap: 1rem; margin: 0; padding: .7rem 0; border-bottom: 1px solid var(--line); color: var(--soft); }
+  #steps li.now { color: var(--ink); font-weight: 600; } #steps li.done span { color: var(--good); } #steps li.warn span { color: var(--bad); }
+  .note { border: 2px solid var(--rose); border-radius: 8px; padding: .8rem 1rem; }
+  #say { min-height: 3.2rem; font-weight: 600; } #say.bad { color: var(--bad); }
+</style>
+<main>
+  <img src="icon.png" width="64" height="64" alt="">
+  <h1>Set up Longwire</h1>
+  <p class="soft">You do this once, with a cable. After that the app runs on the headset alone, also after a restart. <a href="https://github.com/KristijanPruzinac/longwire">What it is and what to know first</a></p>
+
+  <h2>Before you start</h2>
+  <ol>
+    <li>Switch on developer mode: in the Meta Horizon app on your phone, open your headset, Headset settings, Developer mode.</li>
+    <li>Switch the headset on and connect it to your Wi-Fi.</li>
+    <li>Plug it into this computer with a USB-C cable that carries data.</li>
+    <li>Keep the headset close: it will ask you three times to allow something. Tick "Always" each time.</li>
+  </ol>
+
+  <h2>What you allow</h2>
+  <ul>
+    <li>The microphone, so you can talk to Claude.</li>
+    <li>Short messages, such as "Listening" and "Sent".</li>
+    <li>Opening the chat on top of a game.</li>
+    <li>Noticing the grip buttons during a game. The headset gives this only to its developer connection, so the app uses that connection and keeps it open on your Wi-Fi. Only allow computers you know.</li>
+  </ul>
+
+  <h2>Logging in</h2>
+  <p class="note"><strong>Type in your email address. Do not press "Continue with Google".</strong> Google login does not work inside the app. With your email you get a code or link by mail, also if your account was made with Google.</p>
+
+  <p><button id="go">Connect the headset</button></p>
+  <p id="say" role="status"></p>
+  <ol id="steps"></ol>
+</main>
+<script type="module">
+import { Adb, Cable, newKey } from './adb.js';
+const APP = 'lab.kp.longwire', $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms));
+const NAMES = ['Connect', 'Install the app', 'Give it its permissions', 'Trust your Wi-Fi', 'Start the app'];
+const say = (t, bad) => { $('say').textContent = t; $('say').className = bad ? 'bad' : ''; };
+$('steps').innerHTML = NAMES.map(n => `<li>${n}<span></span></li>`).join('');
+const mark = (i, state, t = '') => { const l = $('steps').children[i]; l.className = state; l.lastElementChild.textContent = t; };
+
+if (!navigator.usb) { $('go').disabled = true; say('This browser cannot reach the cable. Please open this page in Chrome or Edge.', true); }
+$('go').onclick = async () => {
+  $('go').disabled = true; NAMES.forEach((_, i) => mark(i, ''));
+  let cable, at = 0;
+  const step = i => { if (i) mark(i - 1, $('steps').children[i - 1].className === 'warn' ? 'warn' : 'done', $('steps').children[i - 1].lastElementChild.textContent || 'Done'); at = i; mark(i, 'now'); };
+  try {
+    step(0); say('Choose your headset in the list.');
+    cable = await Cable.choose(); say('');
+    const adb = new Adb(cable), shell = c => adb.run('shell:' + c);
+    await adb.connect(await newKey(), 'headset-setup', () => say('1 of 3: put on the headset and press "Always allow from this computer".')); say('');
+    const maker = (await shell('getprop ro.product.manufacturer')).trim();
+    if (!/oculus|meta/i.test(maker)) throw new Error('This is not a Quest headset.');
+
+    step(1);
+    const answer = await fetch('longwire.apk'); if (!answer.ok) throw new Error('The app could not be loaded.');
+    const file = new Uint8Array(await answer.arrayBuffer());
+    const result = await adb.run(`exec:cmd package install -r -S ${file.length}`, file, p => mark(1, 'now', Math.round(p * 100) + ' %'));
+    if (!result.includes('Success')) throw new Error('The headset did not take the app: ' + result.trim());
+    mark(1, 'now', 'Done');
+
+    step(2);
+    for (const p of ['WRITE_SECURE_SETTINGS', 'POST_NOTIFICATIONS', 'RECORD_AUDIO']) {
+      const r = (await shell(`pm grant ${APP} android.permission.${p}`)).trim(); if (r) throw new Error('A permission was refused: ' + r.split('\n')[0]);
+    }
+    await shell(`appops set ${APP} SYSTEM_ALERT_WINDOW allow`);
+
+    step(3); say('2 of 3: in the headset, allow wireless debugging on this network. Tick "Always".');
+    let trusted = false;
+    await shell('settings put global adb_wifi_enabled 1');
+    for (let i = 0; i < 60 && !trusted; i++) { await wait(1000); trusted = (await shell('settings get global adb_wifi_enabled')).trim() === '1' && Number(await shell('getprop service.adb.tls.port')) > 0; }
+    await shell('settings put global adb_wifi_enabled 0');
+    if (!trusted) mark(3, 'warn', 'Not yet: the headset asks again after its next restart');
+
+    step(4); say('');
+    await shell(`am start-foreground-service -n ${APP}/.Floating -a key`);       // it may ask for its own key, also at a second try
+    await shell(`am start -n ${APP}/.Main`); await wait(1500);
+    await adb.run('tcpip:5555').catch(() => {});       // the connection ends here: from now on the app talks to its own headset
+    mark(4, 'done', 'Done');
+    say('3 of 3: in the headset, press "Always allow" once more. Then unplug the cable and log in to Claude with your email, not with Google. Squeeze a grip twice: the chat hides and comes back.');
+  } catch (e) {
+    mark(at, 'warn', 'Stopped');
+    say(e.name === 'NotFoundError' ? 'No headset chosen. Is it switched on, plugged in, and is developer mode on?'
+      : e.name === 'NetworkError' || e.name === 'SecurityError' ? 'Another program is using the headset, such as SideQuest or Android Studio. Close it, unplug the cable, plug it in again and try once more.'
+      : e.message, true);
+  }
+  await cable?.close(); $('go').disabled = false; $('go').textContent = 'Start again';
+};
+</script>
+</html>

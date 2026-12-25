@@ -1,0 +1,72 @@
+<p align="center"><img src="images/icon.png" width="96" alt=""></p>
+<h1 align="center">Longwire</h1>
+<p align="center">Opens the Claude website in a window on a Meta Quest, also while a game is running.</p>
+
+I wanted to use Claude while wearing my Quest 3S, without taking the headset off to get to my laptop. Longwire shows the normal Claude website in a window. You control it with the grip buttons, because those also work in the middle of a game.
+
+It is a hobby project and not made or approved by Anthropic or Meta.
+
+## Controls
+
+![Squeeze twice to open or close the chat, twice and hold to talk, three times to send a picture](images/controls.png)
+
+Use the grip button, the one under your middle finger. Either hand works. In a game, squeeze with the same hand each time and a little faster, so that grabbing things doesn't set it off.
+
+If Claude asks for permission to do something, you press that button yourself in the window. Longwire never does.
+
+## Setup
+
+You need a computer with Chrome or Edge, and a USB-C cable that carries data. You only do this once.
+
+1. Turn on developer mode: Meta Horizon app on your phone, your headset, Headset settings, Developer mode.
+2. Connect the headset to the computer with the cable.
+3. Open the **[setup page](https://kristijanpruzinac.github.io/longwire/)** and press "Connect the headset". It installs the app and gives it the permissions it needs.
+4. The headset asks you to allow the connection. Tick "Always allow" each time.
+5. Unplug the cable and log in to Claude.
+
+> [!IMPORTANT]
+> Log in by typing your email address. "Continue with Google" does not work inside the app.
+
+After a restart, the app comes back by itself and shows a short message, "Ready".
+
+## What you should know first
+
+- **I have tested it on one headset**, a Quest 3S, with one game (Shallows), and ran the setup from Linux. Other Quest models, Windows and Mac should work, but nobody has tried them yet.
+- **Claude's rules.** To send your words, the app presses the Dictate and Send buttons on the Claude website for you. Anthropic's terms restrict automated access and don't mention an app like this. Decide for yourself if you are fine with that. If they ask me to take this down, I will.
+- **The developer connection stays open.** Reading the grip buttons during a game is only possible through Android's debugging connection (adb). The app keeps it open on port 5555, which other devices on your Wi-Fi can reach. A new computer still has to be allowed in the headset first. Don't allow one you don't know, and don't use this on a public network.
+- **After a restart it only starts on the Wi-Fi it was last used on.**
+- **It depends on the Claude website.** If Anthropic changes the page, talking or sending pictures can stop working until I fix it.
+
+Longwire has no server and collects nothing. Your words and pictures go from the headset to claude.ai, as if you had used the website. While you talk, the app also keeps a recording on the headset, so it can try again if the connection fails. It is deleted once your words are sent.
+
+## Removing it
+
+Uninstall Longwire in the headset and restart it. The restart also closes the developer connection. You can then turn off developer mode in the phone app.
+
+## How it works
+
+| File | What it does |
+|---|---|
+| [`Main`](app/src/lab/kp/longwire/Main.java) | The window with the Claude website |
+| [`Grips`](app/src/lab/kp/longwire/Grips.java) | Reads the grip buttons and watches for new pictures. Runs outside the app, started through adb |
+| [`Buttons`](app/src/lab/kp/longwire/Buttons.java) | Decides what a squeeze means |
+| [`Starter`](app/src/lab/kp/longwire/Starter.java), [`Link`](app/src/lab/kp/longwire/Link.java) | Start `Grips` from inside the headset, also after a restart |
+| [`Floating`](app/src/lab/kp/longwire/Floating.java), [`Mic`](app/src/lab/kp/longwire/Mic.java) | The messages, the sounds and the recording |
+| [`grip.js`](app/assets/grip.js) | Presses the buttons on the website |
+| [`docs/`](docs) | The setup page. It talks to the headset over USB from the browser, without any library |
+
+To build it you need a JDK (17 or newer) and the Android SDK:
+
+```bash
+ANDROID_HOME=~/Android/Sdk ./build.sh
+```
+
+The app has no dependencies. An app you build yourself is signed with your own key, so uninstall the other one first.
+
+I wrote it together with Claude Code.
+
+## Licence
+
+[GPL-3.0](LICENSE). You can use and change it. If you pass on a version of it, its source has to stay open under the same licence.
+
+Claude is a trademark of Anthropic. Meta Quest is a trademark of Meta.
