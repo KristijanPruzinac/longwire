@@ -179,18 +179,6 @@ adb pull /sdcard/Oculus/Screenshots/<file> .
 - The picture stays on the headset. Don't upload or publish it without asking.
 - The headset's own messages, such as "Listening", come out as a black box. That is not a bug in the app.
 
-**Things that cost us time**
-
-- While an overlay window (`SYSTEM_ALERT_WINDOW`) was attached, the headset hid all other windows and its menus. Show one only for a few seconds, or use a normal notification. It needed the highest priority to pop up during a game.
-- An overlay got 500 x 200 pixels at most, wherever we asked for more.
-- When the last normal window closes, the headset opens its own menu.
-- A normal window has to be opened after the game has started. Starting a game hides it.
-- Controller buttons don't reach a normal Android app while a game is in front. An accessibility service didn't get them either. Longwire reads them from `/dev/input` with adb's rights, see [`Grips.java`](app/src/lab/kp/longwire/Grips.java).
-- `pm enable` on an app that is already enabled closes it.
-- Once the user's view got stuck to their head in a game, after many quick window changes. We went back to the previous version and restarted the game, and it was normal again. We don't know which of the two helped. If that happens, stop, go back to the last version that worked, and add the changes again one at a time.
-- Change one thing at a time and keep the last working APK, so you can always go back.
-- Keep the signing key. Without it you can't update the installed app. Never commit it.
-
 **The user is wearing the headset**
 
 - Ask before you install, start, stop or restart anything. It can throw the user out of a game or cut off what they are saying.
