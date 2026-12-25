@@ -1,6 +1,4 @@
-<p align="center"><img src="images/icon.png" width="96" alt=""></p>
-<h1 align="center">Longwire</h1>
-<p align="center">Lets you use Claude on a Meta Quest while you are in a game.</p>
+![Longwire. Use Claude on a Meta Quest while you are in a game](images/banner.png)
 
 You can ask Claude something by voice, send it a picture of what you see, and read the answer in a window, without leaving the game or taking the headset off. It also works outside of games.
 
@@ -17,6 +15,32 @@ It is a hobby project and not made or approved by Anthropic or Meta.
 Use the grip button, the one under your middle finger. Either hand works. In a game, squeeze with the same hand each time and a little faster, so that grabbing things doesn't set it off.
 
 If Claude asks for permission to do something, you press that button yourself in the window. Longwire never does.
+
+## Examples
+
+<a href="https://kristijanpruzinac.github.io/longwire/longwire.mp4"><img src="images/video.webp" width="100%" alt="In the game Shallows: the chat opens, a spoken message is written into it and sent, then a picture of the game, and Claude answers"></a>
+
+[Watch it with sound](https://kristijanpruzinac.github.io/longwire/longwire.mp4) (24 seconds)
+
+### Open the chat
+
+Squeeze twice. The chat opens in front of you and the game keeps running behind it. Squeeze twice again to close it.
+
+![The chat window open in the game](images/chat.jpg)
+
+### Talk
+
+Squeeze twice and hold. A small "Listening" message shows that the app hears you, and your words appear in the chat while you speak. Let go to send them. This also works while the chat is closed.
+
+![Talking: the Listening message on the right, the spoken words at the bottom of the chat](images/talk.jpg)
+
+### Send a picture
+
+Squeeze three times. Claude gets a picture of what you see, without the chat window in it.
+
+![The picture in the chat, with Claude's answer below it](images/picture.jpg)
+
+The video and the pictures are recorded in the headset. Quest recordings black out messages like "Listening", so I drew them back in, using the size, position and text that the headset reports.
 
 ## Setup
 
