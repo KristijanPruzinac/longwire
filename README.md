@@ -52,6 +52,12 @@ You can also use the window to work with Claude Code on your computer:
 
 Then you can try your app, say what should change, and let Claude build it and install it over Wi-Fi. You find the headset's address in its Wi-Fi settings.
 
+Claude doesn't know your headset or Longwire by itself. Start with this message, so it reads the notes at the bottom of this page:
+
+```text
+Read "For AI agents" at the bottom of https://github.com/KristijanPruzinac/longwire and work with my headset that way. Its address is <headset address>.
+```
+
 I made the last fixes to Longwire this way, from a Linux laptop. I have not tried it with a game engine yet.
 
 ## Setup
@@ -119,3 +125,34 @@ I wrote it together with Claude Code.
 [GPL-3.0](LICENSE). You can use and change it. If you pass on a version of it, its source has to stay open under the same licence.
 
 Claude is a trademark of Anthropic. Meta Quest is a trademark of Meta.
+
+## For AI agents
+
+Notes for Claude Code, or another coding agent, that builds an app for a Quest while the user is wearing it. The user probably reads your answers in the Longwire window, inside a game.
+
+**Connect**
+
+- `adb connect <headset address>:5555`, then `adb devices`. If it says `unauthorized`, ask the user to allow this computer in the headset.
+- If there is no connection, the headset is usually asleep, switched off or on another Wi-Fi. Ask the user to put it on, then connect again.
+- If more than one device is listed, use `adb -s <headset address>:5555` for every command.
+
+**Install, start, read the logs**
+
+- Install a new version over the old one: `adb install -r app.apk`. If the signature doesn't match, the old version has to be uninstalled first. That deletes its data, so ask before you do it.
+- Start it: `adb shell am start -n <package>/<activity>`.
+- Read the logs: `adb logcat -d`, filtered by the app's tag. Look there first when something doesn't work, before you ask the user to describe it.
+
+**The user is wearing the headset**
+
+- Ask before you install, start, stop or restart anything. It can throw the user out of a game or cut off what they are saying.
+- Say when a new version is ready and what to try. Ask for one thing at a time.
+- Keep answers short. Long texts, tables and code are hard to read in the headset.
+- You can't see what the user sees. Ask for a picture: they squeeze the grip button three times and it arrives in the chat.
+- Say what you tested on the headset and what you didn't.
+
+**Leave Longwire running**
+
+- The chat window and the grip buttons depend on the headset's debugging connection on port 5555. Don't run `adb usb`, `adb tcpip` or `adb reboot`, and don't turn off developer mode, unless the user agrees. They can lose the chat.
+- Don't stop or uninstall `lab.kp.longwire`, or the process `lab.kp.longwire.Grips`.
+- Every new picture in the headset's screenshot folder is put into the user's chat. Don't take screenshots that way for your own checks.
+- Don't connect to other devices on the network, and don't change headset settings that the task doesn't need.
