@@ -42,6 +42,18 @@ Squeeze three times. Claude gets a picture of what you see, without the chat win
 
 The video and the pictures are recorded in the headset. Quest recordings black out messages like "Listening", so I drew them back in, using the size, position and text that the headset reports.
 
+## Building VR apps from inside the headset
+
+You can also use the window to work with Claude Code on your computer:
+
+1. On the computer you need [Claude Code](https://claude.com/claude-code), `adb` (part of the Android platform tools), and whatever your project is built with, such as Unity, Godot or the Android SDK.
+2. Set up Longwire. It keeps the headset's debugging connection open on your Wi-Fi, and your computer can use the same connection: `adb connect <headset address>:5555`. The headset asks once more if you allow this computer, because the setup page used a key of its own. Tick "Always allow".
+3. Turn on Remote Control in Claude Code and open that session in the Longwire window.
+
+Then you can try your app, say what should change, and let Claude build it and install it over Wi-Fi. You find the headset's address in its Wi-Fi settings.
+
+I made the last fixes to Longwire this way, from a Linux laptop. I have not tried it with a game engine yet.
+
 ## Setup
 
 You need a computer with Chrome or Edge, and a USB-C cable that carries data. You only do this once.
