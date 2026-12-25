@@ -46,7 +46,7 @@ The video and the pictures are recorded in the headset. Quest recordings black o
 
 You need a computer with Chrome or Edge, and a USB-C cable that carries data. You only do this once.
 
-1. Turn on developer mode: Meta Horizon app on your phone, your headset, Headset settings, Developer mode.
+1. Turn on developer mode: Meta Horizon app on your phone, your headset, Headset settings, Developer mode. Meta only allows this once you have registered as a developer, and you have to be 18 or older. [Meta explains how](https://developers.meta.com/horizon/documentation/android-apps/enable-developer-mode/).
 2. Connect the headset to the computer with the cable.
 3. Open the **[setup page](https://kristijanpruzinac.github.io/longwire/)** and press "Connect the headset". It installs the app and gives it the permissions it needs.
 4. The headset asks you to allow the connection. Tick "Always allow" each time.
@@ -56,6 +56,15 @@ You need a computer with Chrome or Edge, and a USB-C cable that carries data. Yo
 > Log in by typing your email address. "Continue with Google" does not work inside the app.
 
 After a restart, the app comes back by itself and shows a short message, "Ready".
+
+To update, open the setup page and run it again. You stay logged in.
+
+### If something doesn't work
+
+- **The headset is not in the list, or the connection is refused.** Close programs that use the headset, such as SideQuest, Meta Quest Developer Hub or Android Studio, and plug the cable in again. On Windows you may need [Meta's USB driver](https://developers.meta.com/horizon/downloads/package/oculus-adb-drivers/). On some Linux systems you need the Android USB rules (on Ubuntu and Debian the package `android-sdk-platform-tools-common`).
+- **The chat opens, but the grip buttons do nothing.** The headset probably asked for permission and the question was missed. Run the setup page again and choose "Always allow".
+- **Nothing happens after a restart.** The headset has to be on the same Wi-Fi as before. If it is, run the setup page again.
+- **Something else.** Open an [issue](https://github.com/KristijanPruzinac/longwire/issues) and tell me your headset, your computer and what you saw.
 
 ## What you should know first
 

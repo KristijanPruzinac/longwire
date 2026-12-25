@@ -28,7 +28,7 @@
 
   <h2>Before you start</h2>
   <ol>
-    <li>Switch on developer mode: in the Meta Horizon app on your phone, open your headset, Headset settings, Developer mode.</li>
+    <li>Switch on developer mode: in the Meta Horizon app on your phone, open your headset, Headset settings, Developer mode. You have to be registered as a developer with Meta first. <a href="https://developers.meta.com/horizon/documentation/android-apps/enable-developer-mode/">Meta explains how</a></li>
     <li>Switch the headset on and connect it to your Wi-Fi.</li>
     <li>Plug it into this computer with a USB-C cable that carries data.</li>
     <li>Keep the headset close: it will ask you three times to allow something. Tick "Always" each time.</li>
@@ -98,8 +98,8 @@ $('go').onclick = async () => {
     say('3 of 3: in the headset, press "Always allow" once more. Then unplug the cable and log in to Claude with your email, not with Google. Squeeze a grip twice: the chat hides and comes back.');
   } catch (e) {
     mark(at, 'warn', 'Stopped');
-    say(e.name === 'NotFoundError' ? 'No headset chosen. Is it switched on, plugged in, and is developer mode on?'
-      : e.name === 'NetworkError' || e.name === 'SecurityError' ? 'Another program is using the headset, such as SideQuest or Android Studio. Close it, unplug the cable, plug it in again and try once more.'
+    say(e.name === 'NotFoundError' ? 'No headset chosen. If it is not in the list: is it switched on, plugged in, and is developer mode on? On Windows you may also need the USB driver from Meta, see "If something doesn\'t work" on the GitHub page.'
+      : e.name === 'NetworkError' || e.name === 'SecurityError' ? 'The browser may not use the headset. Usually another program has it, such as SideQuest or Android Studio: close it, unplug the cable, plug it in again and try once more. If that does not help, see "If something doesn\'t work" on the GitHub page.'
       : e.message, true);
   }
   await cable?.close(); $('go').disabled = false; $('go').textContent = 'Start again';
